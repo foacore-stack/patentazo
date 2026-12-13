@@ -1,0 +1,20 @@
+{
+  "_nota": "Modo flexible: para cada letra de la patente, prefijos que también se aceptan al inicio de la palabra. Escribe en minúsculas y sin tildes. La palabra siempre puede empezar con la propia letra; no hace falta repetirla. Para activar una regla de 'desactivadas', muévela a 'letras'.",
+  "letras": {
+    "B": ["v"],
+    "V": ["b"],
+    "C": ["k", "q", "s"],
+    "K": ["c", "q"],
+    "Q": ["c", "k"],
+    "S": ["z", "c"],
+    "Z": ["s", "c"],
+    "G": ["j"],
+    "J": ["g"],
+    "Y": ["ll", "i"],
+    "X": ["ch", "s"],
+    "W": ["gu", "hu", "u", "b"]
+  },
+  "desactivadas": {
+    "H": ["a", "e", "i", "o", "u"]
+  }
+}

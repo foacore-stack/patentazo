@@ -1,0 +1,50 @@
+{
+  "_nota": "Paquete de país Chile. Las letras de cada formato son una decisión del juego: el decreto 53/1984 (MTT) fija cuántas letras y dígitos lleva la placa, pero no qué letras. Las patentes son ficticias.",
+  "id": "cl",
+  "nombre": "Chile",
+  "idioma": "es-CL",
+  "sal": "patentazo-cl-v1",
+  "fechaInicio": "2026-01-01",
+  "alfabeto": "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ",
+  "_notaAlfabeto": "Alfabeto de 27 posiciones para el comodín: A=1 … Ñ=15 … Z=27. La escritura cambia letras al mostrarlas (Ñ se escribe N).",
+  "escrituraComodin": { "Ñ": "N" },
+  "formatos": [
+    {
+      "id": "actual",
+      "nombre": "Actual",
+      "_nota": "Desde 2007: cuatro consonantes y dos dígitos (10-99). Sin vocales ni M, N, Ñ, Q.",
+      "patron": "LLLLNN",
+      "mostrar": "LL·LL·NN",
+      "letras": "BCDFGHJKLPRSTVWXYZ",
+      "numeroMin": 10,
+      "numeroMax": 99,
+      "activo": true
+    },
+    {
+      "id": "clasico",
+      "nombre": "Clásico",
+      "_nota": "1985-2007: dos letras y cuatro dígitos (1000-9999). Sin I, O, Q, Ñ para no confundir con 1 y 0.",
+      "patron": "LLNNNN",
+      "mostrar": "LL·NN·NN",
+      "letras": "ABCDEFGHJKLMNPRSTUVWXYZ",
+      "numeroMin": 1000,
+      "numeroMax": 9999,
+      "activo": true
+    },
+    {
+      "id": "futuro",
+      "nombre": "Futuro",
+      "_nota": "Decreto 114/2026: cinco letras y un dígito, cuando se agote el formato actual. Desactivado por ahora.",
+      "patron": "LLLLLN",
+      "mostrar": "LLLLL·N",
+      "letras": "BCDFGHJKLPRSTVWXYZ",
+      "numeroMin": 0,
+      "numeroMax": 9,
+      "activo": false
+    }
+  ],
+  "calendario": {
+    "_nota": "Formato por día de la semana: 0 = domingo, 1 = lunes … 6 = sábado.",
+    "porDiaSemana": ["clasico", "actual", "actual", "actual", "actual", "actual", "actual"]
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "_nota": "Combinaciones que no deben aparecer en las letras de la patente (se busca como texto dentro de las letras). Si aparecen, se sortea otra patente de forma determinista. Déjalo vacío para permitirlo todo.",
+  "patrones": ["CTM", "CSM", "PTM", "CSTM", "CQL", "CU", "KK"]
+}
