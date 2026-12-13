@@ -155,10 +155,11 @@ export async function generarImagen(d: DatosImagen): Promise<Blob> {
 
 export type ResultadoImagen = 'compartida' | 'descargada' | 'cancelada';
 
-/** Usa la hoja de compartir del sistema si acepta archivos (celulares); si no, descarga el PNG. */
+/** En pantallas táctiles con hoja de compartir que acepta archivos la usa; si no (escritorio), descarga el PNG. */
 export async function compartirImagen(blob: Blob, nombre: string): Promise<ResultadoImagen> {
   const archivo = new File([blob], nombre, { type: 'image/png' });
-  if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [archivo] })) {
+  const tactil = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  if (tactil && typeof navigator.canShare === 'function' && navigator.canShare({ files: [archivo] })) {
     try {
       await navigator.share({ files: [archivo] });
       return 'compartida';

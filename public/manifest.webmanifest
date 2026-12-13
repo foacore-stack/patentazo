@@ -1,0 +1,12 @@
+{
+  "name": "Patentazo",
+  "short_name": "Patentazo",
+  "description": "Juego diario: arma una frase con las letras de la patente y compártela con tu grupo.",
+  "lang": "es-CL",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f2ec",
+  "theme_color": "#f4f2ec",
+  "icons": [{ "src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
