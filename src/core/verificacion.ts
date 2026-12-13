@@ -2,6 +2,7 @@
 
 import { comodinesDeDigitos } from './comodin';
 import { diaSemana, sumarDias } from './fecha';
+import { regexFormato } from './patente';
 import { puzzleDelDia } from './puzzle';
 import type { PaquetePais } from './tipos';
 
@@ -45,11 +46,7 @@ export function verificarPeriodo(paquete: PaquetePais, desde: string, cantidad: 
     if (formato.id !== esperado) error(`formato ${formato.id}, se esperaba ${esperado}`);
     if (!formato.activo) error(`formato ${formato.id} no está activo`);
 
-    const regex = new RegExp(
-      `^${[...formato.patron].map((c) => (c === 'L' ? `[${formato.letras}]` : '\\d')).join('')}$`,
-      'u',
-    );
-    if (!regex.test(patente.texto)) error(`no cumple el patrón ${formato.patron}`);
+    if (!regexFormato(formato).test(patente.texto)) error(`no cumple el patrón ${formato.patron}`);
     const numero = Number(patente.digitos);
     if (numero < formato.numeroMin || numero > formato.numeroMax) error(`número ${numero} fuera de rango`);
     const letras = patente.letras.join('');

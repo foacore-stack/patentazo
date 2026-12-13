@@ -56,6 +56,13 @@ export function generarPatente(formato: FormatoPatente, semilla: string, bloqueo
   throw new Error(`${formato.id}: no se pudo generar una patente sin combinaciones bloqueadas en ${MAX_INTENTOS} intentos`);
 }
 
+/** Expresión regular que reconoce las patentes de un formato (texto plano, sin separadores). */
+export function regexFormato(formato: FormatoPatente): RegExp {
+  const letras = [...formato.letras].map((l) => l.replace(/[\\\]^-]/g, '\\$&')).join('');
+  const partes = [...formato.patron].map((c) => (c === 'L' ? `[${letras}]` : '\\d'));
+  return new RegExp(`^${partes.join('')}$`, 'u');
+}
+
 /** Aplica la plantilla de presentación: "KDCX32" + "LL·LL·NN" → "KD·CX·32". */
 export function formatearPatente(texto: string, mostrar: string): string {
   const caracteres = [...texto];

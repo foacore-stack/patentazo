@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatearPatente, generarPatente, validarFormato } from '../src/core/patente';
+import { formatearPatente, generarPatente, regexFormato, validarFormato } from '../src/core/patente';
 import type { FormatoPatente } from '../src/core/tipos';
 
 const ACTUAL: FormatoPatente = {
@@ -93,6 +93,16 @@ describe('validarFormato', () => {
     expect(() => validarFormato({ ...ACTUAL, numeroMax: 100 })).toThrow();
     expect(() => validarFormato({ ...ACTUAL, numeroMin: 50, numeroMax: 40 })).toThrow();
     expect(() => validarFormato({ ...ACTUAL, mostrar: 'LL·NN' })).toThrow();
+  });
+});
+
+describe('regexFormato', () => {
+  it('reconoce las patentes del formato y rechaza las demás', () => {
+    expect(regexFormato(ACTUAL).test('KDCX32')).toBe(true);
+    expect(regexFormato(ACTUAL).test('KDCA32')).toBe(false); // A no está en el formato actual
+    expect(regexFormato(ACTUAL).test('KDCX321')).toBe(false);
+    expect(regexFormato(CLASICO).test('AB1234')).toBe(true);
+    expect(regexFormato(CLASICO).test('KDCX32')).toBe(false);
   });
 });
 
