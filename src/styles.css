@@ -447,6 +447,87 @@ select {
   color: var(--aviso-texto);
 }
 
+/* ---------- Racha ---------- */
+
+.racha {
+  margin: -0.5rem 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.racha:empty {
+  display: none;
+}
+
+/* ---------- Compartir ---------- */
+
+.compartir {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.compartir-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.compartir-botones .boton {
+  flex: 1 1 8rem;
+}
+
+.boton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.aviso-compartir {
+  margin: 0;
+  font-size: 0.9rem;
+  text-align: center;
+  color: var(--texto-suave);
+}
+
+.aviso-compartir:empty {
+  display: none;
+}
+
+/* ---------- Historial ---------- */
+
+.historial-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.historial-lista li {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+.historial-lista li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.historial-meta,
+.historial-consigna {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.historial-frase {
+  font-weight: 600;
+}
+
 /* ---------- Ajustes ---------- */
 
 .ajustes {
@@ -501,6 +582,10 @@ select {
 }
 
 /* ---------- Pie ---------- */
+
+.pie p {
+  margin: 0.25rem 0;
+}
 
 .pie {
   margin-top: 0.5rem;
