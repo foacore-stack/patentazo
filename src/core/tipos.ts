@@ -44,6 +44,19 @@ export interface PaquetePais {
   bloqueo: readonly string[];
   tiposConsigna: Readonly<Record<string, string>>;
   consignas: readonly Consigna[];
+  /** Ejemplo resuelto para "Cómo jugar"; el paquete comprueba que cumpla las reglas. */
+  ejemplo: EjemploPaquete;
+  /** Equivalencias de muestra para los textos de ayuda, ej. "K = C, X = CH, B = V". */
+  ayudaEquivalencias: string;
+}
+
+export interface EjemploPaquete {
+  patente: string;
+  formatoId: string;
+  letras: string[];
+  comodines: string[];
+  consigna: string;
+  frase: string;
 }
 
 export interface Patente {

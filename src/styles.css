@@ -447,6 +447,26 @@ select {
   color: var(--aviso-texto);
 }
 
+/* ---------- Frase compartida ---------- */
+
+.frase-compartida {
+  margin: 0;
+  padding: 1rem;
+  border-radius: var(--radio);
+  background: var(--superficie);
+  box-shadow: var(--sombra);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.marca-no {
+  text-decoration: underline wavy var(--aviso-borde);
+  text-underline-offset: 0.2em;
+}
+
 /* ---------- Racha ---------- */
 
 .racha {

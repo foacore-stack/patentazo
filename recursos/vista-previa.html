@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- Fuente de public/vista-previa.png (1200×630), la imagen que muestran los chats al pegar el enlace. -->
+<html lang="es-CL">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px;
+        background: #f4f2ec; color: #1c1b19;
+        font-family: system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+      }
+      h1 { margin: 0; font-size: 64px; letter-spacing: 1px; }
+      .placa {
+        position: relative; width: 720px; height: 230px; box-sizing: border-box;
+        display: flex; align-items: center; justify-content: center;
+        background: #fbfbf8; border: 6px solid #111; border-radius: 26px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+      }
+      .placa::before { content: ''; position: absolute; inset: 14px; border: 3px solid #111; border-radius: 14px; }
+      .texto { font: 700 150px 'Arial Narrow', 'Roboto Condensed', Arial, sans-serif; letter-spacing: 2px; margin-top: -18px; }
+      .pie { position: absolute; bottom: 26px; font: 600 20px Arial, sans-serif; letter-spacing: 8px; }
+      p { margin: 0; font-size: 36px; color: #57544d; }
+      .comodin { display: inline-block; padding: 2px 16px; border: 3px dashed #a8620a; border-radius: 12px; background: #fdebc8; color: #5c3500; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <h1>Patentazo</h1>
+    <div class="placa"><span class="texto">KD·CX·32</span><span class="pie">PATENTAZO</span></div>
+    <p>Una patente, una consigna y tu frase · comodín <span class="comodin">E</span></p>
+  </body>
+</html>

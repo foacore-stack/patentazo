@@ -25,9 +25,33 @@ function politicaSeguridad(): Plugin {
   };
 }
 
+/**
+ * Las vistas previas de los chats exigen URLs absolutas. Con VITE_URL_SITIO (ej.
+ * "https://usuario.github.io/patentazo/") se agregan og:url y og:image; sin ella se omiten.
+ */
+function vistaPrevia(url: string | undefined): Plugin {
+  return {
+    name: 'vista-previa',
+    apply: 'build',
+    transformIndexHtml: () => {
+      if (!url) return [];
+      const base = url.endsWith('/') ? url : `${url}/`;
+      const meta = (property: string, content: string) => ({ tag: 'meta', attrs: { property, content }, injectTo: 'head' as const });
+      return [
+        meta('og:url', base),
+        meta('og:image', `${base}vista-previa.png`),
+        meta('og:image:width', '1200'),
+        meta('og:image:height', '630'),
+        meta('og:image:alt', 'Placa de patente ficticia KD·CX·32 con el nombre Patentazo'),
+        { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' }, injectTo: 'head' },
+      ];
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
-  plugins: [politicaSeguridad()],
+  plugins: [politicaSeguridad(), vistaPrevia(process.env['VITE_URL_SITIO'])],
   test: {
     include: ['tests/**/*.test.ts'],
     coverage: {
@@ -38,6 +62,7 @@ export default defineConfig({
         'src/almacenamiento/**/*.ts',
         'src/compartir/texto.ts',
         'src/compartir/lineas.ts',
+        'src/compartir/enlace.ts',
         'src/ui/vista.ts',
       ],
       thresholds: { lines: 90, functions: 90, branches: 85, statements: 90 },

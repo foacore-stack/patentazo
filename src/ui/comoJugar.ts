@@ -1,38 +1,49 @@
-/** Diálogo "Cómo jugar", con un ejemplo que usa el comodín. */
+/** Diálogo "Cómo jugar", con el ejemplo resuelto del paquete de país. */
 
+import type { PaquetePais } from '../core/tipos';
+import { validarFrase } from '../core/validador';
 import { el } from './dom';
+import { fraseMarcada, listar } from './frase';
 import { crearPlaca } from './placa';
-
-/** Resalta la primera letra de una palabra que cubre una letra de la patente. */
-const letra = (palabra: string) => el('span', {}, el('span', { class: 'marca-letra' }, palabra.charAt(0)), palabra.slice(1));
-const comodin = (palabra: string) => el('span', { class: 'marca-comodin' }, palabra);
 
 export interface ComoJugar {
   dialogo: HTMLDialogElement;
   abrir: () => void;
 }
 
-export function crearComoJugar(): ComoJugar {
-  const ejemplo = el(
+/** "01 = A, 02 = B … 27 = Z, y vuelve a empezar: 28 = A", según el alfabeto del paquete. */
+function textoAlfabeto(paquete: PaquetePais): string {
+  const letras = [...paquete.alfabeto].map((l) => paquete.escrituraComodin[l] ?? l);
+  const n = letras.length;
+  return `01 = ${letras[0]}, 02 = ${letras[1]} … ${n} = ${letras[n - 1]}, y vuelve a empezar: ${n + 1} = ${letras[0]}`;
+}
+
+function crearEjemplo(paquete: PaquetePais): HTMLElement {
+  const e = paquete.ejemplo;
+  const formato = paquete.formatos.find((f) => f.id === e.formatoId);
+  const resultado = validarFrase(e.frase, { letras: e.letras, comodines: e.comodines, modo: 'flexible', equivalencias: paquete.equivalencias });
+  const usadas = resultado.palabras.filter((p) => p.rol.tipo === 'comodin').map((p) => `«${p.original}»`);
+
+  let explicacion = `${listar(e.letras)} van en orden.`;
+  if (e.comodines.length > 0) {
+    explicacion += ` Los números dan ${listar(e.comodines.map((c) => `la ${c}`))}`;
+    explicacion += usadas.length === 0 ? '.' : `: ${listar(usadas)} ${usadas.length === 1 ? 'es la palabra' : 'son las palabras'} comodín.`;
+  }
+
+  return el(
     'div',
     { class: 'ejemplo' },
-    crearPlaca('KDCX32', 'LL·LL·NN', { chica: true }),
-    el('p', { class: 'ejemplo-frase' }, el('small', {}, 'Consigna: Qué le dirías al carabinero que te detuvo')),
-    el(
-      'p',
-      { class: 'ejemplo-frase' },
-      letra('Kilometraje'),
-      ' ',
-      letra('defectuoso,'),
-      ' ',
-      comodin('el'),
-      ' ',
-      letra('carabinero'),
-      ' ',
-      letra('xequee'),
-    ),
-    el('p', {}, el('small', {}, 'K, D, C y X van en orden. El 32 da la E: «el» es la palabra comodín.')),
+    crearPlaca(e.patente, formato?.mostrar ?? e.patente.replace(/./g, (c) => (/\d/.test(c) ? 'N' : 'L')), { chica: true }),
+    el('p', { class: 'ejemplo-frase' }, el('small', {}, `Consigna: ${e.consigna}`)),
+    el('p', { class: 'ejemplo-frase' }, fraseMarcada(e.frase, resultado)),
+    el('p', {}, el('small', {}, explicacion)),
   );
+}
+
+export function crearComoJugar(paquete: PaquetePais): ComoJugar {
+  const flexible = paquete.ayudaEquivalencias
+    ? `La validación flexible acepta sonidos parecidos (${paquete.ayudaEquivalencias}…). Puedes cambiarla en «Ajustes».`
+    : 'La validación flexible acepta sonidos parecidos. Puedes cambiarla en «Ajustes».';
 
   const dialogo = el(
     'dialog',
@@ -51,12 +62,12 @@ export function crearComoJugar(): ComoJugar {
           {},
           'Los números son el ',
           el('strong', {}, 'comodín'),
-          ': cada par de dígitos es una letra (01 = A, 02 = B … 27 = Z, y vuelve a empezar: 28 = A). Puedes meter una palabra extra con esa letra donde quieras. Es opcional.',
+          `: cada par de dígitos es una letra (${textoAlfabeto(paquete)}). Puedes meter una palabra extra con esa letra donde quieras. Es opcional.`,
         ),
-        el('li', {}, 'La validación flexible acepta sonidos parecidos (K = C, X = CH, B = V…). Puedes cambiarla en «Ajustes».'),
+        el('li', {}, flexible),
         el('li', {}, 'No hay puntaje ni ganador: compártela con tu grupo y que ellos decidan.'),
       ),
-      ejemplo,
+      crearEjemplo(paquete),
       el('p', {}, el('small', {}, 'Las patentes son ficticias y se generan al azar. Cualquier parecido con un vehículo real es casualidad.')),
       el('div', { class: 'dialogo-acciones' }, el('button', { class: 'boton boton-principal', value: 'cerrar' }, '¡A jugar!')),
     ),

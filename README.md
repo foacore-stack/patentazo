@@ -20,6 +20,7 @@ npm run coverage    # pruebas con cobertura
 npm run verificar   # revisa 365 días de patentes y el banco de consignas
 npm run build       # sitio listo en dist/
 npm run preview     # sirve dist/ para probar la versión publicada
+npm run imagenes    # regenera public/vista-previa.png e icono-apple.png desde recursos/ (Chrome o Edge)
 ```
 
 En desarrollo, `?patente=KDCX32` muestra una patente de prueba sin tocar lo guardado.
@@ -43,14 +44,38 @@ menos de 365 consignas (con menos, se repiten antes de un año).
 Cambiar la `sal` o `fechaInicio` cambia todas las patentes futuras y pasadas. Quien ya abrió el día
 conserva su puzzle, porque se guarda al abrirlo.
 
+`pais.json` también trae el `ejemplo` de «Cómo jugar» (patente, consigna y frase) y
+`ayudaEquivalencias`, el texto corto de muestra para la validación flexible. Al cargar el paquete se
+comprueba que el ejemplo sea una jugada correcta; si no, el sitio no compila.
+
+## Otro país
+
+1. Copia `src/paises/cl/` a `src/paises/<id>/` y cambia los cuatro JSON (el `id` de `pais.json` debe
+   ser `<id>`, dos o tres letras minúsculas).
+2. Agrégalo al registro en `src/paises/index.ts`.
+3. Compila con `VITE_PAIS=<id> npm run build` (sin la variable se usa Chile).
+
+Cada país guarda sus datos aparte en el navegador. `tests/paises.test.ts` usa un país inventado
+para comprobar que un paquete nuevo funciona sin tocar el código.
+
+## Compartir por enlace
+
+El texto que se copia lleva un enlace con la frase en el fragmento (`#f=…`). El navegador nunca
+envía el fragmento al servidor: quien lo abre ve la placa, la consigna y la frase, y un botón para
+jugar la de hoy. Nada de eso se guarda. La frase va codificada para que la vista previa del chat no
+la muestre, pero no está cifrada: cualquiera con el enlace puede leerla.
+
 ## Publicar
 
 `npm run build` deja el sitio en `dist/`, con rutas relativas, así que funciona en cualquier carpeta.
 
 - **GitHub Pages:** sube el repositorio a GitHub y en *Settings → Pages* elige *GitHub Actions*.
   `.github/workflows/desplegar.yml` prueba, construye y publica en cada push a `main`.
-- **Cloudflare Pages o Netlify:** comando `npm run build`, carpeta `dist`, variable `NODE_VERSION=20`.
+- **Cloudflare Pages o Netlify:** comando `npm run build`, carpeta `dist`, variables `NODE_VERSION=20`
+  y `VITE_URL_SITIO=https://tu-sitio/` (para la imagen de vista previa en los chats).
   Ambos leen `public/_headers`, que agrega cabeceras de seguridad.
+
+En GitHub Pages, `VITE_URL_SITIO` se toma sola de la configuración de Pages.
 
 ## Estructura
 
@@ -60,7 +85,8 @@ src/paises/cl/       paquete de país (datos editables)
 src/almacenamiento/  estado guardado en el navegador
 src/compartir/       texto, imagen (canvas) y portapapeles
 src/ui/              pantalla
-scripts/             verificación de 365 días y del banco
+scripts/             verificación de 365 días y del banco; generador de imágenes
+recursos/            fuentes HTML de las imágenes PNG de public/
 tests/               pruebas (Vitest)
 ```
 

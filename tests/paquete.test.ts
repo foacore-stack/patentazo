@@ -16,6 +16,7 @@ const base = (): DatosPaquete => ({
       { id: 'g', nombre: 'G', patron: 'LN', mostrar: 'L·N', letras: 'AB', numeroMin: 1, numeroMax: 9, activo: false },
     ],
     calendario: { porDiaSemana: ['f', 'f', 'f', 'f', 'f', 'f', 'f'] },
+    ejemplo: { patente: 'AB2', consigna: 'Hola', frase: 'Ana, bebe' },
   },
   equivalencias: { letras: { a: ['E'] } },
   bloqueo: { patrones: ['ab'] },
@@ -31,6 +32,23 @@ describe('crearPaquete', () => {
     expect(p.equivalencias).toEqual({ A: ['e'] });
     expect(p.bloqueo).toEqual(['AB']);
     expect(p.formatoPorDiaSemana).toHaveLength(7);
+  });
+
+  it('prepara el ejemplo de "Cómo jugar"', () => {
+    const p = crearPaquete(base());
+    expect(p.ejemplo).toMatchObject({ patente: 'AB2', formatoId: 'f', letras: ['A', 'B'], comodines: ['B'], frase: 'Ana, bebe' });
+  });
+
+  it('rechaza un ejemplo cuya patente no calza con ningún formato', () => {
+    const d = base();
+    d.pais.ejemplo.patente = 'ZZ1';
+    expect(() => crearPaquete(d)).toThrow(/ejemplo/);
+  });
+
+  it('rechaza un ejemplo cuya frase no cumple las reglas', () => {
+    const d = base();
+    d.pais.ejemplo.frase = 'Hola chao';
+    expect(() => crearPaquete(d)).toThrow(/ejemplo/);
   });
 
   it('rechaza un calendario que no tenga 7 días', () => {

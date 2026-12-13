@@ -3,8 +3,9 @@
 import { verificarBanco } from './consigna';
 import { validarFecha } from './fecha';
 import { validarFormato } from './patente';
+import { analizarPatente } from './puzzle';
 import type { Consigna, FormatoPatente, PaquetePais } from './tipos';
-import { prepararEquivalencias } from './validador';
+import { prepararEquivalencias, validarFrase } from './validador';
 
 /** Forma de los archivos JSON del paquete. Las claves que empiezan con "_" son comentarios. */
 export interface DatosPaquete {
@@ -18,6 +19,8 @@ export interface DatosPaquete {
     escrituraComodin: Record<string, string>;
     formatos: FormatoPatente[];
     calendario: { porDiaSemana: string[] };
+    ejemplo: { patente: string; consigna: string; frase: string };
+    ayudaEquivalencias?: string;
   };
   equivalencias: { letras: Record<string, string[]> };
   bloqueo: { patrones: string[] };
@@ -55,6 +58,20 @@ export function crearPaquete(datos: DatosPaquete): PaquetePais {
   const banco = verificarBanco(datos.consignas.consignas, datos.consignas.tipos);
   if (banco.errores.length > 0) throw new Error(`${quien}: banco de consignas con errores: ${banco.errores.join('; ')}`);
 
+  const equivalencias = prepararEquivalencias(datos.equivalencias.letras);
+
+  // El ejemplo de "Cómo jugar" debe ser una jugada correcta: si no, la ayuda enseñaría mal.
+  const { ejemplo } = pais;
+  const analizada = analizarPatente(ejemplo.patente, pais);
+  if (!analizada) throw new Error(`${quien}: la patente del ejemplo "${ejemplo.patente}" no calza con ningún formato`);
+  const { valida } = validarFrase(ejemplo.frase, {
+    letras: analizada.patente.letras,
+    comodines: analizada.comodines,
+    modo: 'flexible',
+    equivalencias,
+  });
+  if (!valida) throw new Error(`${quien}: la frase del ejemplo "${ejemplo.frase}" no cumple las reglas`);
+
   return {
     id: pais.id,
     nombre: pais.nombre,
@@ -65,9 +82,18 @@ export function crearPaquete(datos: DatosPaquete): PaquetePais {
     escrituraComodin: { ...pais.escrituraComodin },
     formatos: pais.formatos.map((f) => ({ ...f })),
     formatoPorDiaSemana: [...calendario],
-    equivalencias: prepararEquivalencias(datos.equivalencias.letras),
+    equivalencias,
     bloqueo: datos.bloqueo.patrones.map((p) => p.trim().toUpperCase()).filter((p) => p !== ''),
     tiposConsigna: { ...datos.consignas.tipos },
     consignas: datos.consignas.consignas.map((c) => ({ ...c })),
+    ejemplo: {
+      patente: analizada.patente.texto,
+      formatoId: analizada.formato.id,
+      letras: analizada.patente.letras,
+      comodines: analizada.comodines,
+      consigna: ejemplo.consigna,
+      frase: ejemplo.frase,
+    },
+    ayudaEquivalencias: pais.ayudaEquivalencias ?? '',
   };
 }

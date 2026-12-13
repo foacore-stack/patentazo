@@ -24,8 +24,10 @@ export interface OpcionesApp {
   preferencias: Preferencias;
   /** false si el navegador no deja guardar (se avisa al jugador). */
   persistente: boolean;
-  /** Enlace que se agrega al texto compartido (solo en producción). */
-  url?: string;
+  /** Enlace con la frase codificada, que se agrega al texto compartido. */
+  enlace?: (frase: string) => string;
+  /** Aviso arriba de la patente (p. ej. un enlace que no se pudo leer). */
+  aviso?: string;
   alCambiarFrase: (frase: string) => void;
   alCambiarPreferencias: (cambios: Partial<Preferencias>) => void;
   racha: () => number;
@@ -36,8 +38,12 @@ const TEMAS: Tema[] = ['sistema', 'claro', 'oscuro'];
 const NOMBRE_TEMA: Record<Tema, string> = { sistema: 'Tema: el del sistema', claro: 'Tema: claro', oscuro: 'Tema: oscuro' };
 const ICONO_TEMA: Record<Tema, string> = { sistema: '◐', claro: '☀', oscuro: '☾' };
 
-const MODOS: { valor: Modo; nombre: string; ayuda: string }[] = [
-  { valor: 'flexible', nombre: 'Flexible', ayuda: 'Acepta sonidos parecidos: K = C, X = CH, B = V…' },
+const modos = (paquete: PaquetePais): { valor: Modo; nombre: string; ayuda: string }[] => [
+  {
+    valor: 'flexible',
+    nombre: 'Flexible',
+    ayuda: paquete.ayudaEquivalencias ? `Acepta sonidos parecidos: ${paquete.ayudaEquivalencias}…` : 'Acepta sonidos parecidos.',
+  },
   { valor: 'estricto', nombre: 'Estricta', ayuda: 'La palabra debe empezar exactamente con la letra.' },
   { valor: 'libre', nombre: 'Sin validación', ayuda: 'No revisa nada: tu grupo decide.' },
 ];
@@ -94,7 +100,7 @@ export function montarApp(op: OpcionesApp): void {
   aplicarTema(tema);
 
   // --- Cabecera ---
-  const comoJugar = crearComoJugar();
+  const comoJugar = crearComoJugar(paquete);
   comoJugar.dialogo.addEventListener('close', () => op.alCambiarPreferencias({ vioAyuda: true }));
   const botonAyuda = el('button', { type: 'button', class: 'boton', 'aria-haspopup': 'dialog' }, 'Cómo jugar');
   botonAyuda.addEventListener('click', comoJugar.abrir);
@@ -184,11 +190,11 @@ export function montarApp(op: OpcionesApp): void {
   };
 
   botonCopiar.addEventListener('click', async () => {
-    const ok = await copiarTexto(textoParaCompartir({ ...datosCompartir(), url: op.url }));
+    const ok = await copiarTexto(textoParaCompartir({ ...datosCompartir(), url: op.enlace?.(campo.value) }));
     avisar(ok ? 'Copiado. Pégalo en tu grupo.' : 'No se pudo copiar: selecciona y copia la frase a mano.');
   });
   botonCompartir?.addEventListener('click', async () => {
-    const r = await compartirTexto(textoParaCompartir({ ...datosCompartir(), url: op.url }));
+    const r = await compartirTexto(textoParaCompartir({ ...datosCompartir(), url: op.enlace?.(campo.value) }));
     avisar(r === 'error' ? 'No se pudo abrir el menú de compartir. Usa «Copiar texto».' : '');
   });
   botonImagen.addEventListener('click', async () => {
@@ -228,7 +234,7 @@ export function montarApp(op: OpcionesApp): void {
 
   // --- Ajustes ---
   const grupo = el('fieldset', {}, el('legend', {}, 'Validación'));
-  for (const m of MODOS) {
+  for (const m of modos(paquete)) {
     const radio = el('input', { type: 'radio', name: 'modo', value: m.valor, checked: m.valor === modo });
     radio.addEventListener('change', () => {
       if (!radio.checked) return;
@@ -259,6 +265,7 @@ export function montarApp(op: OpcionesApp): void {
       { class: 'app' },
       cabecera,
       el('p', { class: 'subtitulo' }, op.subtitulo),
+      op.aviso ? el('p', { class: 'estado', 'data-tono': 'aviso', role: 'status' }, op.aviso) : null,
       racha,
       placa,
       comodin,

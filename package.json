@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
-    "verificar": "tsx scripts/verificar-365.ts && tsx scripts/verificar-consignas.ts"
+    "imagenes": "tsx scripts/generar-imagenes.ts",
+    "verificar":"tsx scripts/verificar-365.ts && tsx scripts/verificar-consignas.ts"
   },
   "devDependencies": {
     "@types/node": "^18.19.130",
