@@ -1,5 +1,13 @@
 /* Patentazo: estilos mobile-first. Tema claro por defecto; oscuro por sistema o por elección. */
 
+/* Overpass 700 (SIL OFL 1.1, ver public/licencia-overpass.txt): incluida para que se vea igual en todos los teléfonos. */
+@font-face {
+  font-family: 'Overpass';
+  src: url('./arte/overpass-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root {
   --fondo: #f4f2ec;
   --superficie: #ffffff;
@@ -18,10 +26,30 @@
   --aviso-texto: #861b16;
   --placa-fondo: #fbfbf8;
   --placa-texto: #111111;
+  /* Escena. Cartel, calcomanía y placa son objetos: conservan su color en ambos temas. */
+  --cielo: #cfe3ee;
+  --tierra: #d9c3a0;
+  --pista: #a5a7ab;
+  --poste: #777b80;
+  --cartel: #0b6b3a;
+  --cartel-texto: #ffffff;
+  --calco: #b51f2b;
+  --calco-oscuro: #8c1620;
+  --calco-texto: #ffffff;
+  --calco-suave: #ffe1e3;
+  --calco-foco: #ffffff;
+  --placa-lista: #1d7a3b;
+  --placa-lista-texto: #ffffff;
+  --placa-siguiente: #2346a8;
+  --oro: #f2c230;
+  --oro-texto: #3b2600;
+  --oro-lista: #7a4b00;
+  --oro-lista-texto: #ffffff;
   --sombra: 0 1px 2px rgb(0 0 0 / 0.08), 0 4px 12px rgb(0 0 0 / 0.06);
   --radio: 12px;
   --fuente: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --fuente-placa: 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue Condensed', 'Liberation Sans Narrow', sans-serif;
+  --fuente-cartel: 'Overpass', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fuente-placa: var(--fuente-cartel);
   color-scheme: light;
 }
 
@@ -42,6 +70,9 @@
   --aviso-borde: #f2827a;
   --aviso-texto: #ffcdc8;
   --placa-fondo: #ecebe6;
+  --cielo: #16222e;
+  --tierra: #2c261d;
+  --pista: #3a3c40;
   --sombra: 0 1px 2px rgb(0 0 0 / 0.4);
   color-scheme: dark;
 }
@@ -64,6 +95,9 @@
     --aviso-borde: #f2827a;
     --aviso-texto: #ffcdc8;
     --placa-fondo: #ecebe6;
+    --cielo: #16222e;
+    --tierra: #2c261d;
+    --pista: #3a3c40;
     --sombra: 0 1px 2px rgb(0 0 0 / 0.4);
     color-scheme: dark;
   }
@@ -119,14 +153,20 @@ select {
 .app {
   max-width: 34rem;
   margin: 0 auto;
-  padding: max(0.75rem, env(safe-area-inset-top)) 1rem max(1.5rem, env(safe-area-inset-bottom));
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
+.app > :not(.escena) {
+  margin-inline: 1rem;
+}
+
 .cabecera {
+  width: 100%;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
@@ -134,12 +174,13 @@ select {
 
 .cabecera h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   letter-spacing: -0.02em;
 }
 
 .cabecera-botones {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
@@ -172,347 +213,514 @@ select {
 }
 
 .subtitulo {
-  margin: 0;
+  margin: -0.35rem 0 0;
   color: var(--texto-suave);
-  font-size: 0.9rem;
-  text-align: center;
-}
-
-/* ---------- Placa (diseño genérico propio) ---------- */
-
-.placa {
-  --alto: clamp(5.5rem, 26vw, 8rem);
-  position: relative;
-  align-self: center;
-  width: min(100%, 22rem);
-  aspect-ratio: 36 / 13;
-  max-height: var(--alto);
-  padding: 0.35rem;
-  border-radius: 10px;
-  background: var(--placa-fondo);
-  color: var(--placa-texto);
-  box-shadow: var(--sombra), inset 0 0 0 2px #1a1a1a;
-}
-
-.placa-marco {
-  height: 100%;
-  border: 2px solid #1a1a1a;
-  border-radius: 6px;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  align-items: center;
-  justify-items: center;
-}
-
-.placa-texto {
-  font-family: var(--fuente-placa);
-  font-stretch: condensed;
-  font-weight: 700;
-  font-size: clamp(2.4rem, 13vw, 3.6rem);
-  line-height: 1;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
-.placa-sep {
-  display: inline-block;
-  margin: 0 0.06em;
-  transform: translateY(-0.08em);
-  font-size: 0.55em;
-}
-
-.placa-pie {
-  font-size: 0.6rem;
-  letter-spacing: 0.35em;
-  text-transform: uppercase;
-  padding-bottom: 0.15rem;
-}
-
-.placa-chica {
-  width: min(100%, 14rem);
-}
-
-.placa-chica .placa-texto {
-  font-size: 2rem;
-}
-
-/* ---------- Comodín ---------- */
-
-.comodin {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem 0.75rem;
-}
-
-.comodin-titulo {
-  margin: 0;
-  font-weight: 600;
-}
-
-.fichas {
-  display: flex;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ficha {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 2.5rem;
-  padding: 0.25rem 0.75rem;
-  border: 2px dashed var(--comodin-borde);
-  border-radius: 8px;
-  background: var(--comodin-fondo);
-  color: var(--comodin-texto);
-}
-
-.ficha-letra {
-  font-size: 1.3rem;
-  font-weight: 800;
-}
-
-.ficha.usada {
-  border-style: solid;
-}
-
-.ficha-palabra {
-  font-style: italic;
-}
-
-.comodin-ayuda {
-  flex-basis: 100%;
-  margin: 0;
-  text-align: center;
   font-size: 0.85rem;
-  color: var(--texto-suave);
-}
-
-/* ---------- Consigna ---------- */
-
-.consigna {
-  margin: 0;
-  padding: 0.9rem 1rem;
-  border-radius: var(--radio);
-  background: var(--superficie);
-  box-shadow: var(--sombra);
   text-align: center;
+  text-wrap: balance;
 }
 
-.consigna-etiqueta {
-  display: block;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--texto-suave);
-}
+/* ---------- Escena: cielo, tierra y pista ---------- */
 
-.consigna-texto {
-  display: block;
-  margin-top: 0.2rem;
-  font-size: 1.15rem;
-  font-weight: 600;
-}
-
-/* ---------- Entrada ---------- */
-
-.entrada {
+.escena {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: min(100svh, 54rem);
+  padding: max(0.4rem, env(safe-area-inset-top)) 0.75rem 0.75rem;
+  overflow: hidden;
+  background: linear-gradient(var(--cielo) 48%, var(--tierra) 48%);
 }
 
-.entrada label {
-  font-weight: 600;
+.escena::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  left: -25%;
+  width: 150%;
+  height: 52%;
+  background: var(--pista);
+  clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
 }
 
-.entrada textarea {
+/* ---------- Cartel con la consigna y calcomanía con la frase ---------- */
+
+.letrero {
+  position: relative;
   width: 100%;
-  min-height: 4.5rem;
-  padding: 0.75rem;
-  border: 2px solid var(--borde);
-  border-radius: var(--radio);
-  background: var(--superficie);
-  font-size: 1.1rem; /* ≥ 16px: evita el zoom automático en iOS */
-  resize: vertical;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.entrada textarea:focus-visible {
-  outline: none;
-  border-color: var(--acento);
+/* Postes del cartel */
+.letrero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 2rem;
+  bottom: -8rem;
+  left: 14%;
+  right: 14%;
+  border: solid var(--poste);
+  border-width: 0 0.5rem;
 }
 
-.contador {
-  align-self: flex-end;
+.cartel {
+  width: 100%;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--cartel);
+  color: var(--cartel-texto);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+}
+
+.cartel-texto {
+  margin: 0;
+  padding: 0.65rem 0.75rem 1rem;
+  border: 2px solid var(--cartel-texto);
+  border-radius: 10px;
+  font-family: var(--fuente-cartel);
+  font-size: clamp(1.25rem, 6vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.calcomania {
+  width: 94%;
+  margin: -0.6rem 0 0;
+  padding: 0.35rem 0.75rem 0.5rem;
+  border: 2px solid var(--calco-texto);
+  border-radius: 10px;
+  background: var(--calco);
+  color: var(--calco-texto);
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.4);
+  rotate: -0.8deg;
+}
+
+.calcomania:focus-within {
+  outline: 3px solid var(--calco-foco);
+  box-shadow: 0 0 0 6px var(--placa-texto); /* anillo oscuro: el blanco solo se pierde sobre el cielo claro */
+}
+
+.calcomania-cabecera {
+  display: flex;
+  justify-content: space-between;
   font-size: 0.8rem;
-  color: var(--texto-suave);
+  color: var(--calco-suave);
+}
+
+.calcomania-cabecera label {
+  font-weight: 600;
 }
 
 .contador.cerca {
-  color: var(--aviso-texto);
-  font-weight: 600;
-}
-
-/* ---------- Casillas ---------- */
-
-.casillas {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.casilla {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 4.25rem;
-  padding: 0.35rem 0.25rem;
-  border: 2px solid var(--borde);
-  border-radius: 10px;
-  background: var(--superficie);
-  text-align: center;
-  overflow: hidden;
-}
-
-.casilla-letra {
-  font-size: 1.35rem;
   font-weight: 800;
-  line-height: 1.1;
+  text-decoration: underline;
 }
 
-.casilla-palabra {
-  max-width: 100%;
-  font-size: 0.85rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.calcomania textarea {
+  display: block;
+  width: 100%;
+  min-height: 2.5em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--fuente-cartel);
+  font-size: 1.2rem; /* ≥ 16px: evita el zoom automático en iOS */
+  font-weight: 700;
+  line-height: 1.25;
+  resize: none;
 }
 
-.casilla-icono {
-  font-size: 0.8rem;
+.calcomania textarea:focus-visible {
+  outline: none; /* el foco se marca en toda la calcomanía */
 }
 
-.casilla.cumple {
-  border-color: var(--ok-borde);
-  background: var(--ok-fondo);
-  color: var(--ok-texto);
-}
-
-.casilla.siguiente {
-  border-style: dashed;
-  border-color: var(--acento);
-}
-
-.casilla.libre {
-  border-color: var(--texto-suave);
-}
-
-.sobrantes {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--aviso-texto);
-}
-
-.sobrantes:empty {
-  display: none;
-}
-
-/* ---------- Estado ---------- */
-
-.estado {
-  margin: 0;
-  padding: 0.65rem 0.9rem;
-  border-left: 4px solid var(--borde);
-  border-radius: 6px;
-  background: var(--superficie);
+.calcomania textarea::placeholder {
+  color: var(--calco-suave);
+  opacity: 1;
   font-weight: 500;
 }
 
-.estado[data-tono='ok'] {
-  border-color: var(--ok-borde);
-  background: var(--ok-fondo);
-  color: var(--ok-texto);
-}
-
-.estado[data-tono='aviso'] {
-  border-color: var(--aviso-borde);
-  background: var(--aviso-fondo);
-  color: var(--aviso-texto);
-}
-
-/* ---------- Frase compartida ---------- */
-
 .frase-compartida {
-  margin: 0;
-  padding: 1rem;
-  border-radius: var(--radio);
-  background: var(--superficie);
-  box-shadow: var(--sombra);
-  font-size: 1.35rem;
-  font-weight: 600;
-  line-height: 1.5;
+  padding: 0.9rem 0.75rem;
+  font-family: var(--fuente-cartel);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.45;
   text-align: center;
   overflow-wrap: anywhere;
 }
 
 .marca-no {
-  text-decoration: underline wavy var(--aviso-borde);
+  text-decoration: underline wavy;
   text-underline-offset: 0.2em;
 }
 
-/* ---------- Racha ---------- */
+/* ---------- Resultado: ganar y, aparte, los puntos ---------- */
 
-.racha {
-  margin: -0.5rem 0 0;
-  text-align: center;
-  font-size: 0.85rem;
+.resultado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+}
+
+.estado {
+  margin: 0;
+  padding: 0.3rem 0.8rem;
+  border-radius: 10px;
+  background: var(--superficie);
   font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.estado[data-tono='ok'] {
+  padding: 0.35rem 1rem;
+  background: var(--placa-lista);
+  color: var(--placa-lista-texto);
+  font-size: 1.4rem;
+  font-weight: 800;
+  box-shadow: var(--sombra);
+}
+
+.estado[data-tono='ok']::before {
+  content: '🎉 ';
+  content: '🎉 ' / '';
+}
+
+.estado[data-tono='aviso'] {
+  background: var(--aviso-fondo);
+  color: var(--aviso-texto);
+}
+
+.puntos {
+  margin: 0;
+  padding: 0.3rem 0.8rem;
+  border-radius: 10px;
+  background: var(--superficie);
+  line-height: 1.3;
+  text-align: center;
+}
+
+.puntos > * {
+  display: block;
+}
+
+.puntos small {
   color: var(--texto-suave);
 }
 
-.racha:empty {
+.puntos-logro {
+  font-weight: 700;
+}
+
+/* ---------- Auto y placa ---------- */
+
+.auto {
+  position: relative;
+  width: min(88%, 20rem, 40svh);
+  min-width: min(15.5rem, 100%);
+  margin-top: auto;
+}
+
+.auto-dibujo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.parachoques {
+  position: absolute;
+  bottom: 15%;
+  left: 50%;
+  translate: -50%;
+}
+
+.luz {
   display: none;
+}
+
+.placa {
+  padding: 3px 4px;
+  border: 2px solid var(--placa-texto);
+  border-radius: 7px;
+  background: var(--placa-fondo);
+  color: var(--placa-texto);
+  font-family: var(--fuente-placa);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.placa-piezas {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.placa-letra,
+.placa-comodin {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  /* El tope en vw evita que la placa se corte con el texto del teléfono muy agrandado. */
+  min-width: min(2rem, 10vw);
+  height: min(2.6rem, 13vw);
+  padding: 0.1em 2px 0; /* Overpass asienta las letras un poco arriba */
+  border: 2px solid transparent;
+  border-radius: 5px;
+  font-size: min(1.65rem, 8.2vw);
+}
+
+.placa-letra[data-estado='siguiente'] {
+  border-color: var(--placa-siguiente);
+}
+
+.placa-letra[data-estado='escribiendo'] {
+  border: 2px dashed var(--placa-lista);
+}
+
+.placa-letra[data-estado='cumple'] {
+  background: var(--placa-lista);
+  color: var(--placa-lista-texto);
+}
+
+.placa-sep {
+  align-self: center;
+  font-size: 0.8rem;
+}
+
+.placa-comodin {
+  min-width: min(2.9rem, 14.5vw);
+  border: 2px dashed var(--oro-lista);
+  background: var(--oro);
+  color: var(--oro-texto);
+  font-size: min(1.35rem, 6.7vw);
+  font-weight: 700;
+  font-family: inherit;
+  line-height: 1;
+}
+
+button.placa-comodin {
+  touch-action: manipulation; /* sin zoom por doble toque */
+  cursor: pointer;
+}
+
+/* Invita a tocarla mientras no se use. */
+button.placa-comodin[data-estado='vacia'] {
+  border-style: solid;
+  box-shadow: 0 2px 0 var(--oro-lista);
+}
+
+button.placa-comodin[data-estado='vacia']:active {
+  box-shadow: none;
+  translate: 0 2px;
+}
+
+.placa-comodin:focus-visible {
+  outline-color: var(--placa-siguiente);
+}
+
+.placa-comodin[data-estado='cumple'] {
+  border-style: solid;
+  background: var(--oro-lista);
+  color: var(--oro-lista-texto);
+}
+
+.placa-digitos {
+  font-size: min(0.7rem, 3.5vw);
+}
+
+.placa-estrella {
+  font-size: 0.75em;
+}
+
+/* Contraste forzado (Windows): sin esto se borran los fondos que muestran qué letras están listas. */
+@media (forced-colors: active) {
+  .placa {
+    forced-color-adjust: none;
+  }
 }
 
 /* ---------- Compartir ---------- */
 
 .compartir {
+  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .compartir-botones {
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
 .compartir-botones .boton {
-  flex: 1 1 8rem;
+  flex: 1 1 auto;
+  padding-inline: 0.6rem;
 }
 
 .boton:disabled {
-  opacity: 0.5;
+  background: var(--superficie);
+  border-color: var(--borde);
+  color: var(--texto-suave);
   cursor: not-allowed;
 }
 
 .aviso-compartir {
   margin: 0;
+  padding: 0.2rem 0.7rem;
+  border-radius: 8px;
+  background: var(--superficie);
   font-size: 0.9rem;
   text-align: center;
-  color: var(--texto-suave);
 }
 
 .aviso-compartir:empty {
   display: none;
+}
+
+/* ---------- Con el teclado abierto (ver ui/teclado.ts) ----------
+   La escena ocupa justo el área visible: cartel, calcomanía, estado y, pegado sobre las teclas,
+   el parachoques con la placa. */
+
+[data-teclado] .escena {
+  position: fixed;
+  z-index: 10;
+  top: var(--vv-arriba);
+  right: 0;
+  left: 0;
+  height: var(--vv-alto);
+  min-height: 0;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem 0;
+  container-type: size;
+}
+
+[data-teclado] :is(.cabecera, .subtitulo, .aviso-enlace, .auto-dibujo, .compartir, .puntos small) {
+  display: none;
+}
+
+[data-teclado] .letrero {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+[data-teclado] .cartel {
+  flex: none;
+}
+
+[data-teclado] .cartel-texto {
+  padding: 0.4rem 0.6rem 0.85rem;
+  font-size: 1.2rem;
+}
+
+[data-teclado] .calcomania {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  rotate: none;
+}
+
+[data-teclado] .calcomania textarea {
+  flex: 0 1 auto;
+  min-height: 1.25em;
+  font-size: 1.05rem;
+}
+
+[data-teclado] .resultado {
+  flex: none;
+  gap: 0.2rem;
+}
+
+[data-teclado] .estado {
+  font-size: 0.9rem;
+}
+
+[data-teclado] .estado[data-tono='ok'] {
+  font-size: 1.15rem;
+}
+
+[data-teclado] .puntos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.6rem;
+  padding-block: 0.1rem;
+  font-size: 0.85rem;
+}
+
+[data-teclado] .puntos[hidden] {
+  display: none;
+}
+
+[data-teclado] .auto {
+  flex: none;
+  width: calc(100% + 1.5rem);
+}
+
+[data-teclado] .parachoques {
+  position: static;
+  translate: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.6rem;
+  border-top: 3px solid var(--calco-oscuro);
+  background: linear-gradient(var(--calco) 70%, var(--calco-oscuro) 70%);
+}
+
+[data-teclado] .luz {
+  display: block;
+  width: 1.9rem;
+  height: 2.2rem;
+  border: 3px solid #ffc07a;
+  border-radius: 7px;
+  background: #ff5a4d;
+}
+
+/* Teléfono acostado con teclado: cartel y calcomanía lado a lado. */
+@container (max-height: 15rem) {
+  .letrero {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .letrero > * {
+    flex: 1 1 50% !important;
+  }
+
+  .calcomania {
+    margin: 0;
+  }
+
+  .cartel-texto {
+    padding-bottom: 0.4rem !important;
+    font-size: 1rem !important;
+  }
+
+  .resultado {
+    flex-direction: row;
+  }
 }
 
 /* ---------- Historial ---------- */
@@ -685,22 +893,49 @@ select {
   font-weight: 700;
 }
 
+.tip {
+  width: min(100% - 2rem, 24rem);
+  text-align: center;
+}
+
+.tip-lectura {
+  padding: 0.6rem;
+  border: 2px solid var(--oro-lista);
+  border-radius: 10px;
+  background: var(--oro);
+  color: var(--oro-texto);
+  font-family: var(--fuente-placa);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
 .dialogo-acciones {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   justify-content: flex-end;
 }
 
 @media (min-width: 40rem) {
   .app {
-    padding-top: 1.5rem;
-    gap: 1.25rem;
+    padding-top: 1rem;
+  }
+
+  .escena {
+    border-radius: 18px;
+    min-height: min(100svh - 2rem, 48rem);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .casilla,
-  .ficha,
-  .estado {
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+  .placa [data-estado='cumple'] {
+    animation: encender 0.25s ease-out;
+  }
+
+  @keyframes encender {
+    50% {
+      scale: 1.18;
+    }
   }
 }

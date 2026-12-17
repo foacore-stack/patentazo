@@ -55,7 +55,25 @@ describe('generarPatente', () => {
 
   it('rellena con ceros a la izquierda', () => {
     const f: FormatoPatente = { ...ACTUAL, patron: 'LNN', mostrar: 'L·NN', numeroMin: 0, numeroMax: 5 };
-    for (let i = 0; i < 50; i++) expect(generarPatente(f, `z${i}`, []).digitos).toMatch(/^0[0-5]$/);
+    for (let i = 0; i < 50; i++) expect(generarPatente(f, `z${i}`, []).digitos).toMatch(/^0[1-5]$/);
+  });
+
+  it('nunca deja un par de dígitos en 00: siempre hay comodín', () => {
+    for (let i = 0; i < 3000; i++) expect(generarPatente(CLASICO, `c${i}`, []).digitos).toMatch(/^(?!00)\d\d(?!00)\d\d$/);
+    for (let i = 0; i < 200; i++) expect(generarPatente(FUTURO, `f${i}`, []).digitos).toMatch(/^[1-9]$/);
+  });
+
+  it('las semillas sin 00 siguen dando la misma patente (las ya publicadas no cambian)', () => {
+    const semilla = (fecha: string) => `patentazo-cl-v1|${fecha}|patente`;
+    expect(generarPatente(CLASICO, semilla('2026-12-13'), []).texto).toBe('NG8054');
+    expect(generarPatente(ACTUAL, semilla('2026-12-16'), []).texto).toBe('ZPHD25');
+    // Este domingo salía UW4200: se vuelve a sortear.
+    expect(generarPatente(CLASICO, semilla('2031-07-13'), []).texto).not.toBe('UW4200');
+  });
+
+  it('falla de forma clara si el formato solo puede dar 00', () => {
+    const f: FormatoPatente = { ...ACTUAL, patron: 'LNN', mostrar: 'L·NN', numeroMin: 0, numeroMax: 0 };
+    expect(() => generarPatente(f, 'x', [])).toThrow(/00/);
   });
 
   it('evita las combinaciones bloqueadas, sin perder el determinismo', () => {

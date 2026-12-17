@@ -3,8 +3,10 @@
 import type { Modo, PaquetePais, Puzzle } from '../core/tipos';
 import { validarFrase } from '../core/validador';
 import { el } from './dom';
+import { crearAuto, crearCartel } from './escena';
 import { fraseMarcada } from './frase';
 import { crearPlaca } from './placa';
+import { construirVista } from './vista';
 
 export interface OpcionesCompartida {
   raiz: HTMLElement;
@@ -18,31 +20,24 @@ export interface OpcionesCompartida {
 
 export function montarCompartida(op: OpcionesCompartida): void {
   const { puzzle } = op;
-  const resultado = validarFrase(op.frase, {
+  const reglas = {
     letras: puzzle.patente.letras,
     comodines: puzzle.comodines,
     modo: op.modo,
     equivalencias: op.paquete.equivalencias,
-  });
-
-  const comodin =
-    puzzle.comodines.length > 0
-      ? el(
-          'ul',
-          { class: 'fichas', 'aria-label': 'Comodín' },
-          ...puzzle.comodines.map((c) =>
-            el('li', { class: 'ficha' }, el('span', { class: 'sr' }, 'Comodín '), el('span', { class: 'ficha-letra' }, c), el('span', { 'aria-hidden': 'true' }, '★')),
-          ),
-        )
-      : null;
+  };
+  const resultado = validarFrase(op.frase, reglas);
+  const vista = construirVista(op.frase, resultado, reglas);
+  const placa = crearPlaca({ ...puzzle.patente, comodines: puzzle.comodines, mostrar: puzzle.formato.mostrar });
+  placa.pintar(vista.casillas, vista.comodines);
 
   const estado =
     op.modo === 'libre'
       ? null
       : el(
           'p',
-          { class: 'estado', 'data-tono': resultado.valida ? 'ok' : 'aviso' },
-          resultado.valida ? '¡Cumple las reglas!' : 'No sigue todas las letras, pero aquí no hay jueces.',
+          { class: 'estado', 'data-tono': vista.gano ? 'ok' : 'aviso' },
+          vista.gano ? vista.mensaje : 'No sigue todas las letras, pero aquí no hay jueces.',
         );
 
   const jugar = el('button', { type: 'button', class: 'boton boton-principal' }, 'Jugar la de hoy');
@@ -52,19 +47,21 @@ export function montarCompartida(op: OpcionesCompartida): void {
     el(
       'main',
       { class: 'app compartida' },
-      el('header', { class: 'cabecera' }, el('h1', {}, 'Patentazo')),
-      el('p', { class: 'subtitulo' }, op.subtitulo),
-      crearPlaca(puzzle.patente.texto, puzzle.formato.mostrar),
-      comodin ? el('section', { class: 'comodin' }, comodin) : null,
       el(
-        'p',
-        { class: 'consigna' },
-        el('span', { class: 'consigna-etiqueta' }, 'Consigna'),
-        el('span', { class: 'consigna-texto' }, puzzle.consigna.texto),
+        'div',
+        { class: 'escena' },
+        el('header', { class: 'cabecera' }, el('h1', {}, 'Patentazo')),
+        el('p', { class: 'subtitulo' }, op.subtitulo),
+        el(
+          'div',
+          { class: 'letrero' },
+          crearCartel(puzzle.consigna.texto),
+          el('blockquote', { class: 'calcomania frase-compartida' }, '«', fraseMarcada(op.frase, resultado), '»'),
+        ),
+        el('div', { class: 'resultado' }, estado),
+        crearAuto(placa.elemento),
+        el('div', { class: 'compartir' }, jugar),
       ),
-      el('blockquote', { class: 'frase-compartida' }, '«', fraseMarcada(op.frase, resultado), '»'),
-      estado,
-      jugar,
       el(
         'footer',
         { class: 'pie' },

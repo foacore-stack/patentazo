@@ -1,5 +1,6 @@
 /** Generación de patentes a partir de un formato del paquete de país. */
 
+import { paresDeDigitos } from './comodin';
 import { crearRng, enteroEntre } from './rng';
 import type { FormatoPatente, Patente } from './tipos';
 
@@ -28,7 +29,8 @@ export function validarFormato(formato: FormatoPatente): void {
 
 /**
  * Genera una patente determinista para la semilla. Si las letras contienen una combinación
- * bloqueada, vuelve a sortear con la semilla más un contador (también determinista).
+ * bloqueada, o un par de dígitos es 00 (no daría comodín), vuelve a sortear con la semilla más un
+ * contador (también determinista).
  */
 export function generarPatente(formato: FormatoPatente, semilla: string, bloqueo: readonly string[]): Patente {
   validarFormato(formato);
@@ -47,13 +49,14 @@ export function generarPatente(formato: FormatoPatente, semilla: string, bloqueo
 
     const numero = enteroEntre(rng, formato.numeroMin, formato.numeroMax);
     const textoDigitos = digitos > 0 ? String(numero).padStart(digitos, '0') : '';
+    if (paresDeDigitos(textoDigitos).includes(0)) continue;
     let li = 0;
     let di = 0;
     let texto = '';
     for (const c of formato.patron) texto += c === 'L' ? letras[li++] : textoDigitos[di++];
     return { formatoId: formato.id, texto, letras, digitos: textoDigitos };
   }
-  throw new Error(`${formato.id}: no se pudo generar una patente sin combinaciones bloqueadas en ${MAX_INTENTOS} intentos`);
+  throw new Error(`${formato.id}: no se pudo generar una patente sin combinaciones bloqueadas ni pares 00 en ${MAX_INTENTOS} intentos`);
 }
 
 /** Expresión regular que reconoce las patentes de un formato (texto plano, sin separadores). */

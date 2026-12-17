@@ -4,29 +4,34 @@
   <head>
     <meta charset="UTF-8" />
     <style>
+      @font-face { font-family: 'Overpass'; src: url('../src/arte/overpass-700.woff2') format('woff2'); font-weight: 700; }
+      * { box-sizing: border-box; }
       html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
-      body {
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px;
-        background: #f4f2ec; color: #1c1b19;
-        font-family: system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
-      }
-      h1 { margin: 0; font-size: 64px; letter-spacing: 1px; }
-      .placa {
-        position: relative; width: 720px; height: 230px; box-sizing: border-box;
-        display: flex; align-items: center; justify-content: center;
-        background: #fbfbf8; border: 6px solid #111; border-radius: 26px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
-      }
-      .placa::before { content: ''; position: absolute; inset: 14px; border: 3px solid #111; border-radius: 14px; }
-      .texto { font: 700 150px 'Arial Narrow', 'Roboto Condensed', Arial, sans-serif; letter-spacing: 2px; margin-top: -18px; }
-      .pie { position: absolute; bottom: 26px; font: 600 20px Arial, sans-serif; letter-spacing: 8px; }
-      p { margin: 0; font-size: 36px; color: #57544d; }
-      .comodin { display: inline-block; padding: 2px 16px; border: 3px dashed #a8620a; border-radius: 12px; background: #fdebc8; color: #5c3500; font-weight: 700; }
+      body { position: relative; background: linear-gradient(#cfe3ee 58%, #d9c3a0 58%); font: 700 50px/1.15 'Overpass', sans-serif; color: #fff; text-align: center; }
+      .pista { position: absolute; left: 0; bottom: 0; width: 1200px; height: 265px; background: #a5a7ab; clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); }
+      .poste { position: absolute; top: 250px; width: 20px; height: 170px; background: #777b80; }
+      .cartel { position: absolute; top: 28px; left: 140px; width: 920px; height: 262px; padding: 9px; border-radius: 34px; background: #0b6b3a; box-shadow: 0 5px 16px rgb(0 0 0 / 0.4); }
+      .cartel > div { height: 100%; padding-top: 26px; border: 5px solid #fff; border-radius: 26px; }
+      h1 { margin: 0; font-size: 100px; line-height: 1; }
+      .calco { position: absolute; top: 178px; left: 210px; width: 780px; padding: 24px 0 18px; border: 6px solid #fff; border-radius: 22px; background: #b51f2b; box-shadow: 0 8px 18px rgb(0 0 0 / 0.4); rotate: -1.5deg; font-size: 46px; }
+      .auto { position: absolute; left: 390px; bottom: 8px; width: 420px; }
+      .auto img { display: block; width: 100%; }
+      .placa { position: absolute; left: 50%; top: 74.6%; translate: -50% -50%; display: flex; align-items: center; gap: 4px; padding: 7px 8px; border: 3px solid #111; border-radius: 11px; background: #fbfbf8; color: #111; font-size: 40px; line-height: 1; }
+      .placa span { display: grid; place-content: center; width: 44px; height: 58px; padding-top: 5px; border-radius: 7px; }
+      .placa i { width: 8px; height: 8px; margin: 0 3px; border-radius: 50%; background: #111; }
+      .placa .oro { width: 72px; background: #f2c230; color: #3b2600; font-size: 32px; }
+      .oro small { display: block; font-size: 15px; }
     </style>
   </head>
   <body>
-    <h1>Patentazo</h1>
-    <div class="placa"><span class="texto">KD·CX·32</span><span class="pie">PATENTAZO</span></div>
-    <p>Una patente, una consigna y tu frase · comodín <span class="comodin">E</span></p>
+    <div class="pista"></div>
+    <div class="poste" style="left: 250px"></div>
+    <div class="poste" style="right: 250px"></div>
+    <div class="cartel"><div><h1>Patentazo</h1></div></div>
+    <div class="calco">Arma una frase con la patente</div>
+    <div class="auto">
+      <img src="../src/arte/auto.svg" alt="" />
+      <div class="placa"><span>K</span><span>D</span><i></i><span>C</span><span>X</span><i></i><span class="oro"><small>32</small>E★</span></div>
+    </div>
   </body>
 </html>

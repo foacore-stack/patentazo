@@ -27,9 +27,24 @@ describe('estadoInicial y parsearEstado', () => {
   it('el estado inicial usa modo flexible, tema del sistema y no ha visto la ayuda', () => {
     expect(estadoInicial()).toEqual({
       version: 1,
-      preferencias: { modo: 'flexible', tema: 'sistema', vioAyuda: false },
+      preferencias: { modo: 'flexible', tema: 'sistema', vioAyuda: false, logroAlPie: false, ultimoTip: null },
       dias: {},
     });
+  });
+
+  it('lee lo guardado por la versión anterior, que no traía el logro ni el tip', () => {
+    const e = conFrases({ '2026-12-14': 'kilo dedo' });
+    const json = JSON.stringify({ ...e, preferencias: { modo: 'estricto', tema: 'oscuro', vioAyuda: true } });
+    const p = parsearEstado(json);
+    expect(p.preferencias).toEqual({ modo: 'estricto', tema: 'oscuro', vioAyuda: true, logroAlPie: false, ultimoTip: null });
+    expect(p.dias['2026-12-14']?.frase).toBe('kilo dedo');
+  });
+
+  it('conserva el logro y la fecha del tip, y descarta una fecha inválida', () => {
+    const e = cambiarPreferencias(estadoInicial(), { logroAlPie: true, ultimoTip: '2026-12-16' });
+    expect(parsearEstado(JSON.stringify(e))).toEqual(e);
+    const malo = { ...e, preferencias: { ...e.preferencias, logroAlPie: 'si', ultimoTip: 'ayer' } };
+    expect(parsearEstado(JSON.stringify(malo)).preferencias).toMatchObject({ logroAlPie: false, ultimoTip: null });
   });
 
   it('JSON vacío, roto o de otra versión vuelve al estado inicial', () => {
@@ -43,7 +58,7 @@ describe('estadoInicial y parsearEstado', () => {
     const e = conFrases({ '2026-12-14': 'kilo dedo' });
     const json = JSON.stringify({ ...e, preferencias: { modo: 'raro', tema: 7, vioAyuda: 'si' } });
     const p = parsearEstado(json);
-    expect(p.preferencias).toEqual({ modo: 'flexible', tema: 'sistema', vioAyuda: false });
+    expect(p.preferencias).toEqual(estadoInicial().preferencias);
     expect(p.dias['2026-12-14']?.frase).toBe('kilo dedo');
   });
 

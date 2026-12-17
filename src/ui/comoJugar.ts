@@ -5,6 +5,7 @@ import { validarFrase } from '../core/validador';
 import { el } from './dom';
 import { fraseMarcada, listar } from './frase';
 import { crearPlaca } from './placa';
+import { construirVista } from './vista';
 
 export interface ComoJugar {
   dialogo: HTMLDialogElement;
@@ -24,6 +25,15 @@ function crearEjemplo(paquete: PaquetePais): HTMLElement {
   const resultado = validarFrase(e.frase, { letras: e.letras, comodines: e.comodines, modo: 'flexible', equivalencias: paquete.equivalencias });
   const usadas = resultado.palabras.filter((p) => p.rol.tipo === 'comodin').map((p) => `«${p.original}»`);
 
+  const placa = crearPlaca({
+    letras: e.letras,
+    digitos: e.patente.replace(/\D/g, ''),
+    comodines: e.comodines,
+    mostrar: formato?.mostrar ?? e.patente.replace(/./g, (c) => (/\d/.test(c) ? 'N' : 'L')),
+  });
+  const vista = construirVista(e.frase, resultado, { letras: e.letras, comodines: e.comodines, modo: 'flexible' });
+  placa.pintar(vista.casillas, vista.comodines);
+
   let explicacion = `${listar(e.letras)} van en orden.`;
   if (e.comodines.length > 0) {
     explicacion += ` Los números dan ${listar(e.comodines.map((c) => `la ${c}`))}`;
@@ -33,7 +43,7 @@ function crearEjemplo(paquete: PaquetePais): HTMLElement {
   return el(
     'div',
     { class: 'ejemplo' },
-    crearPlaca(e.patente, formato?.mostrar ?? e.patente.replace(/./g, (c) => (/\d/.test(c) ? 'N' : 'L')), { chica: true }),
+    placa.elemento,
     el('p', { class: 'ejemplo-frase' }, el('small', {}, `Consigna: ${e.consigna}`)),
     el('p', { class: 'ejemplo-frase' }, fraseMarcada(e.frase, resultado)),
     el('p', {}, el('small', {}, explicacion)),
@@ -60,14 +70,21 @@ export function crearComoJugar(paquete: PaquetePais): ComoJugar {
         el(
           'li',
           {},
-          'Los números son el ',
+          'La ficha dorada (★) es el ',
           el('strong', {}, 'comodín'),
-          `: cada par de dígitos es una letra (${textoAlfabeto(paquete)}). Puedes meter una palabra extra con esa letra donde quieras. Es opcional.`,
+          ': una palabra extra, opcional, donde quieras. Tócala y su letra se agrega a tu frase.',
+        ),
+        el(
+          'li',
+          {},
+          el('strong', {}, '🎯 Al pie de la letra'),
+          ': si lees la patente completa, con la ★ al final y sin palabras de más, ganas el bonus más alto.',
         ),
         el('li', {}, flexible),
-        el('li', {}, 'No hay puntaje ni ganador: compártela con tu grupo y que ellos decidan.'),
+        el('li', {}, 'Ganas al completar todas las letras. Los puntos miden esfuerzo, no gracia: cuál es la mejor lo decide tu grupo.'),
       ),
       crearEjemplo(paquete),
+      el('p', {}, el('small', {}, `La letra de la ★ sale de los números: ${textoAlfabeto(paquete)}.`)),
       el('p', {}, el('small', {}, 'Las patentes son ficticias y se generan al azar. Cualquier parecido con un vehículo real es casualidad.')),
       el('div', { class: 'dialogo-acciones' }, el('button', { class: 'boton boton-principal', value: 'cerrar' }, '¡A jugar!')),
     ),

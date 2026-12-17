@@ -16,17 +16,19 @@ export function letraComodin(
   return escritura[letra] ?? letra;
 }
 
-/** Separa los dígitos en pares de izquierda a derecha; un dígito final suelto se usa solo. */
+/** Números de cada par de dígitos, de izquierda a derecha; un dígito final suelto se usa solo. */
+export function paresDeDigitos(digitos: string): number[] {
+  if (!/^\d*$/.test(digitos)) throw new Error(`Se esperaban solo dígitos: "${digitos}"`);
+  return (digitos.match(/\d{1,2}/g) ?? []).map(Number);
+}
+
+/** Letra comodín de cada par de dígitos (los pares 00 no dan ninguna). */
 export function comodinesDeDigitos(
   digitos: string,
   alfabeto: string,
   escritura: Readonly<Record<string, string>>,
 ): string[] {
-  if (!/^\d*$/.test(digitos)) throw new Error(`Se esperaban solo dígitos: "${digitos}"`);
-  const resultado: string[] = [];
-  for (let i = 0; i < digitos.length; i += 2) {
-    const letra = letraComodin(Number(digitos.slice(i, i + 2)), alfabeto, escritura);
-    if (letra !== null) resultado.push(letra);
-  }
-  return resultado;
+  return paresDeDigitos(digitos)
+    .map((n) => letraComodin(n, alfabeto, escritura))
+    .filter((letra) => letra !== null);
 }

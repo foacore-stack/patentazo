@@ -2,7 +2,8 @@
 
 Juego diario en español de Chile. Cada día hay una patente y una consigna: escribe una frase en la que
 cada palabra empiece con una letra de la patente, en orden. Los números dan una letra comodín opcional.
-No hay puntaje ni ranking: la gracia es compartir la frase con tu grupo.
+Se gana al completar las letras. Los puntos miden esfuerzo, no gracia, y no hay ranking: la gracia es
+compartir la frase con tu grupo.
 
 - Sitio estático, sin servidor. Lo que escribe el jugador se guarda solo en su navegador (`localStorage`)
   y la política de seguridad del sitio publicado impide que la página haga peticiones de red.
@@ -58,12 +59,14 @@ comprueba que el ejemplo sea una jugada correcta; si no, el sitio no compila.
 Cada país guarda sus datos aparte en el navegador. `tests/paises.test.ts` usa un país inventado
 para comprobar que un paquete nuevo funciona sin tocar el código.
 
-## Compartir por enlace
+## Compartir
 
-El texto que se copia lleva un enlace con la frase en el fragmento (`#f=…`). El navegador nunca
-envía el fragmento al servidor: quien lo abre ve la placa, la consigna y la frase, y un botón para
-jugar la de hoy. Nada de eso se guarda. La frase va codificada para que la vista previa del chat no
-la muestre, pero no está cifrada: cualquiera con el enlace puede leerla.
+El texto que se copia lleva la patente, la consigna, la frase, los puntos y el link simple del juego.
+La imagen (1080×1080) se dibuja en el navegador, con la misma tipografía y el mismo auto del juego.
+
+Antes el link llevaba la frase en el fragmento (`#f=…`). Esos enlaces siguen abriendo: muestran la
+placa, la consigna y la frase, y un botón para jugar la de hoy. El navegador nunca envía el fragmento
+al servidor y nada de eso se guarda.
 
 ## Publicar
 
@@ -80,11 +83,12 @@ En GitHub Pages, `VITE_URL_SITIO` se toma sola de la configuración de Pages.
 ## Estructura
 
 ```
-src/core/            lógica pura: patente, comodín, validación, consignas, fechas, azar con semilla
+src/core/            lógica pura: patente, comodín, validación, puntaje, consignas, fechas, azar con semilla
 src/paises/cl/       paquete de país (datos editables)
 src/almacenamiento/  estado guardado en el navegador
 src/compartir/       texto, imagen (canvas) y portapapeles
-src/ui/              pantalla
+src/ui/              pantalla: escena, placa, modo teclado (teclado.ts) y modelo de vista
+src/arte/            dibujo SVG propio (el auto) y la tipografía Overpass (licencia en `public/licencia-overpass.txt`)
 scripts/             verificación de 365 días y del banco; generador de imágenes
 recursos/            fuentes HTML de las imágenes PNG de public/
 tests/               pruebas (Vitest)

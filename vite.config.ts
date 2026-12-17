@@ -10,6 +10,7 @@ const POLITICA_SEGURIDAD = [
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self' blob:",
+  "font-src 'self'",
   "manifest-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
@@ -42,7 +43,7 @@ function vistaPrevia(url: string | undefined): Plugin {
         meta('og:image', `${base}vista-previa.png`),
         meta('og:image:width', '1200'),
         meta('og:image:height', '630'),
-        meta('og:image:alt', 'Placa de patente ficticia KD·CX·32 con el nombre Patentazo'),
+        meta('og:image:alt', 'Cartel de carretera verde con el nombre Patentazo y un auto rojo con la patente ficticia KD·CX·32'),
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' }, injectTo: 'head' },
       ];
     },

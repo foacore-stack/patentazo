@@ -9,7 +9,8 @@ import {
   puzzleDesdeDia,
   type EstadoGuardado,
 } from './almacenamiento/estado';
-import { crearEnlace, leerFragmento, puzzleDeEnlace } from './compartir/enlace';
+import { leerFragmento, puzzleDeEnlace } from './compartir/enlace';
+import { linkDelJuego } from './compartir/texto';
 import { fechaLocal, msHastaMedianoche } from './core/fecha';
 import { puzzleDelDia } from './core/puzzle';
 import type { Puzzle } from './core/tipos';
@@ -26,7 +27,6 @@ const paquete = elegirPaquete(import.meta.env.VITE_PAIS);
 // Solo en desarrollo: ?patente=AB1234 prueba otra patente sin tocar lo guardado.
 const patenteDePrueba = import.meta.env.DEV ? new URLSearchParams(location.search).get('patente') : null;
 const almacen = crearAlmacen(patenteDePrueba ? null : almacenamientoDelNavegador(), paquete.id);
-const baseEnlace = () => `${location.origin}${location.pathname}`;
 
 /** Puzzle de hoy: el guardado si ya se abrió hoy (no cambia aunque cambie el banco), o uno nuevo. */
 function prepararDia(hoy: string): { puzzle: Puzzle; estado: EstadoGuardado } {
@@ -66,7 +66,11 @@ const quitarFragmento = () => history.replaceState(null, '', `${location.pathnam
 let hoy = '';
 let temporizador: ReturnType<typeof setTimeout> | undefined;
 
+let desmontar = () => {};
+
 function iniciar(): void {
+  desmontar();
+  desmontar = () => {};
   hoy = fechaLocal();
   clearTimeout(temporizador);
   const preferencias = almacen.leer().preferencias;
@@ -99,7 +103,7 @@ function iniciar(): void {
   const { puzzle, estado } = prepararDia(hoy);
   aplicarTema(estado.preferencias.tema);
 
-  montarApp({
+  desmontar = montarApp({
     raiz: raiz as HTMLElement,
     puzzle,
     paquete,
@@ -110,8 +114,7 @@ function iniciar(): void {
     preferencias: estado.preferencias,
     persistente: almacen.persistente,
     aviso,
-    enlace: (frase) =>
-      crearEnlace(baseEnlace(), { pais: paquete.id, fecha: puzzle.fecha, patente: puzzle.patente.texto, consignaId: puzzle.consigna.id, frase }),
+    url: linkDelJuego(location.href),
     alCambiarFrase: (frase) => almacen.guardar(guardarFrase(almacen.leer(), puzzle.fecha, frase, Date.now())),
     alCambiarPreferencias: (cambios) => almacen.guardar(cambiarPreferencias(almacen.leer(), cambios)),
     racha: () => calcularRacha(almacen.leer(), hoy),

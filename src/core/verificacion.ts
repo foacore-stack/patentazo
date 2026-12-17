@@ -54,7 +54,8 @@ export function verificarPeriodo(paquete: PaquetePais, desde: string, cantidad: 
 
     const recalculados = comodinesDeDigitos(patente.digitos, paquete.alfabeto, paquete.escrituraComodin);
     if (recalculados.join() !== comodines.join()) error('comodines no coinciden con los dígitos');
-    if (comodines.length > Math.ceil(patente.digitos.length / 2)) error('demasiados comodines');
+    const pares = Math.ceil(patente.digitos.length / 2);
+    if (comodines.length !== pares) error(`tiene ${comodines.length} comodines, se esperaban ${pares}`);
 
     if (!consigna.activa) error(`consigna ${consigna.id} no está activa`);
     const previa = ultimaVez.get(consigna.id);

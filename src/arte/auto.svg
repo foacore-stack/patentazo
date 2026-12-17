@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 236" width="320" height="236">
+  <!-- Auto genérico visto por detrás: diseño propio, sin marcas. La patente va en x 160, y 176. -->
+  <ellipse cx="160" cy="230" rx="148" ry="6" fill="#000000" fill-opacity="0.25"/>
+  <rect x="22" y="150" width="46" height="82" rx="14" fill="#111111"/>
+  <rect x="252" y="150" width="46" height="82" rx="14" fill="#111111"/>
+  <path d="M70 8h180q12 0 17 12l27 78H26L53 20Q58 8 70 8Z" fill="#b51f2b"/>
+  <path d="M76 20h168q6 0 9 7l22 62H45l22-62q3-7 9-7Z" fill="#16222e"/>
+  <path d="M96 20h34L92 89H58Z" fill="#ffffff" fill-opacity="0.1"/>
+  <rect x="10" y="92" width="300" height="112" rx="22" fill="#b51f2b"/>
+  <path d="M10 160h300v22q0 22-22 22H32q-22 0-22-22Z" fill="#8c1620"/>
+  <path d="M92 104h136" stroke="#8c1620" stroke-width="3" stroke-linecap="round"/>
+  <rect x="22" y="106" width="58" height="34" rx="9" fill="#ff5a4d" stroke="#ffc07a" stroke-width="4"/>
+  <rect x="240" y="106" width="58" height="34" rx="9" fill="#ff5a4d" stroke="#ffc07a" stroke-width="4"/>
+</svg>

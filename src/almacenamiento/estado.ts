@@ -12,6 +12,10 @@ export interface Preferencias {
   modo: Modo;
   tema: Tema;
   vioAyuda: boolean;
+  /** ¿Logró "al pie de la letra" alguna vez? Desde entonces no se muestra más el tip. */
+  logroAlPie: boolean;
+  /** Último día en que se mostró el tip, "AAAA-MM-DD". */
+  ultimoTip: string | null;
 }
 
 export interface DiaGuardado {
@@ -37,7 +41,11 @@ const MODOS: readonly Modo[] = ['flexible', 'estricto', 'libre'];
 const TEMAS: readonly Tema[] = ['sistema', 'claro', 'oscuro'];
 
 export function estadoInicial(): EstadoGuardado {
-  return { version: 1, preferencias: { modo: 'flexible', tema: 'sistema', vioAyuda: false }, dias: {} };
+  return {
+    version: 1,
+    preferencias: { modo: 'flexible', tema: 'sistema', vioAyuda: false, logroAlPie: false, ultimoTip: null },
+    dias: {},
+  };
 }
 
 // ---------- Lectura defensiva ----------
@@ -54,12 +62,18 @@ function leerConsigna(v: unknown): Consigna | null {
   return { id: v['id'], tipo: v['tipo'], texto: v['texto'], activa: v['activa'] };
 }
 
-function leerDia(fecha: string, v: unknown): DiaGuardado | null {
+function esFecha(v: unknown): v is string {
+  if (!esTexto(v)) return false;
   try {
-    validarFecha(fecha);
+    validarFecha(v);
+    return true;
   } catch {
-    return null;
+    return false;
   }
+}
+
+function leerDia(fecha: string, v: unknown): DiaGuardado | null {
+  if (!esFecha(fecha)) return null;
   if (!esObjeto(v) || v['fecha'] !== fecha) return null;
   const consigna = leerConsigna(v['consigna']);
   const { formatoId, patente, letras, digitos, comodines, frase, actualizado } = v;
@@ -95,6 +109,8 @@ export function parsearEstado(json: string | null): EstadoGuardado {
     modo: MODOS.includes(p['modo'] as Modo) ? (p['modo'] as Modo) : inicial.preferencias.modo,
     tema: TEMAS.includes(p['tema'] as Tema) ? (p['tema'] as Tema) : inicial.preferencias.tema,
     vioAyuda: typeof p['vioAyuda'] === 'boolean' ? p['vioAyuda'] : inicial.preferencias.vioAyuda,
+    logroAlPie: p['logroAlPie'] === true,
+    ultimoTip: esFecha(p['ultimoTip']) ? p['ultimoTip'] : null,
   };
 
   const dias: Record<string, DiaGuardado> = {};

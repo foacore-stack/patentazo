@@ -1,4 +1,7 @@
 /**
+ * Enlaces antiguos: el juego ya comparte solo su link simple, pero los que se enviaron antes siguen
+ * abriendo. crearEnlace queda como referencia del formato y para sus pruebas.
+ *
  * Enlace con la frase en el fragmento de la URL (después de #). El navegador nunca envía el
  * fragmento al servidor, así que la frase solo viaja por el chat donde se pega el enlace.
  *
